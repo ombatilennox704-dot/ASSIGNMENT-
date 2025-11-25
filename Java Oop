@@ -1,0 +1,96 @@
+// ============================================================
+// Java OOP: Access Control and Data Privacy in Telecom
+// ============================================================
+
+// ----------------------------
+// a: Define a network device class
+// ----------------------------
+class NetworkDevice {
+
+    // PUBLIC: accessible from anywhere
+    public String deviceId;
+
+    // PROTECTED: accessible in same package or subclasses
+    protected String internalStatus;
+
+    // PRIVATE: accessible only inside this class
+    private String encryptionKey;
+
+    /**
+     * Constructor for NetworkDevice
+     */
+    public NetworkDevice(String deviceId, String key) {
+        this.deviceId = deviceId;
+        this.internalStatus = "ok";
+        this.encryptionKey = key;
+    }
+
+    // ----------------------------
+    // Public method
+    // ----------------------------
+    public void reboot() {
+        System.out.println(deviceId + " is rebooting...");
+        internalStatus = "rebooting";
+        internalStatus = "ok";
+    }
+
+    // ----------------------------
+    // Protected method
+    // ----------------------------
+    protected String diagnostics() {
+        return deviceId + " status: " + internalStatus;
+    }
+
+    // ----------------------------
+    // Private method
+    // ----------------------------
+    private String encryptData(String data) {
+        return data + "-" + encryptionKey;
+    }
+
+    // Public method that uses the private encryption logic
+    public String secureSend(String payload) {
+        return encryptData(payload);
+    }
+}
+
+
+// ============================================================
+// b: Instantiate objects and access data
+// ============================================================
+public class Main {
+    public static void main(String[] args) throws Exception {
+
+        NetworkDevice router = new NetworkDevice("R1", "secret123");
+
+        // ----- Public Access -----
+        System.out.println(router.deviceId);
+        router.reboot();
+
+        // ----- Protected Access (works since same package) -----
+        System.out.println(router.internalStatus);
+        System.out.println(router.diagnostics());
+
+        // ----- Private Access (NOT allowed) -----
+        // router.encryptionKey;         // ❌ Compile error
+        // router.encryptData("data");   // ❌ Compile error
+
+        // Use public wrapper instead:
+        System.out.println(router.secureSend("payload"));
+
+        // ----- Hashing Example -----
+        String data = "subscriber123";
+
+        // Java hashing with SHA‑256
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        byte[] digest = md.digest(data.getBytes());
+
+        // Convert bytes to hex string
+        StringBuilder hex = new StringBuilder();
+        for (byte b : digest) {
+            hex.append(String.format("%02x", b));
+        }
+
+        System.out.println("Hashed subscriber ID: " + hex.toString());
+    }
+}
